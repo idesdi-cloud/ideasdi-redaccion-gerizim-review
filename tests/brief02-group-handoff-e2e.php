@@ -23,6 +23,9 @@ $doc=IDG_Editorial_Document::from_markdown("# Colección de bolsos\n\nAtlas Moto
 // Directly exercise the real deterministic anchor resolver. No provider or post write.
 $reflect=new ReflectionMethod('IDG_Editorial_Document','contextual_anchor');
 $span=$reflect->invoke(null,$doc,$w,['url'=>$url,'internal'=>false]);
+shared_ok($span===null,'equal-length ambiguous contextual anchors remain blocked');
+$unique=IDG_Editorial_Document::from_markdown("# Colección de bolsos\n\nAtlas Motor trabaja con materiales y superficies. La compañía Meridian Bags desarrolla el uso de los accesorios.",$w);
+$span=$reflect->invoke(null,$unique,$w,['url'=>$url,'internal'=>false]);
 shared_ok(is_array($span)&&IDG_Responsible_Group::anchor_allowed($w,(string)$span[1]),'real document resolver selects only the authorized member');
 $reflect=new ReflectionMethod('IDG_Post_Creator','ensure_official_source_link');
 $w['category_name']='Moda';
