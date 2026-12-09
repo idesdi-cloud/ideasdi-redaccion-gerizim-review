@@ -11,6 +11,8 @@ require_once __DIR__ . '/class-admin-page-facade.php';
  * Implementación histórica del panel editorial. Se conserva aquí durante la
  * extracción para que la fachada pública no altere contratos ni comportamiento.
  */
+require_once __DIR__ . '/class-responsible-group.php';
+
 final class IDG_Workflow_Admin_Controller {
     public static function register_menu(): void {
         add_menu_page(
@@ -338,6 +340,10 @@ final class IDG_Workflow_Admin_Controller {
             }
             $data['official_source'] = $responsible_url;
             $data['responsible_official_url'] = $responsible_url;
+        }
+        if (isset($workflow['radar_responsibility_group']) && !IDG_Responsible_Group::from_workflow($data)) {
+            wp_safe_redirect(admin_url('admin.php?page=ideasdi-gerizim&workflow_id=' . rawurlencode($workflow_id) . '&message=responsible_url_conflict'));
+            exit;
         }
         // Una selección enviada desde el editor sustituye las lentes heredadas
         // de Radar para el trabajo editorial, sin borrar su procedencia.
@@ -725,6 +731,11 @@ final class IDG_Workflow_Admin_Controller {
             'partial_reset_at' => current_time('mysql'),
             'radar_reimport_allowed' => true,
         ];
+        if (isset($data['radar_responsibility_group'])) {
+            $keep['radar_responsibility_group']=$data['radar_responsibility_group'];
+            $keep['responsible_official_url']=(string) ($data['responsible_official_url'] ?? '');
+            $keep['source_information_url']=(string) ($data['source_information_url'] ?? '');
+        }
         foreach ([
             'radar_source', 'radar_brief_id', 'radar_hallazgo_id', 'radar_hallazgo_url',
             'radar_imported_at', 'radar_imported_at_utc', 'radar_exported_at', 'radar_export_version',

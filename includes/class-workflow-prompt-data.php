@@ -6,6 +6,8 @@ if (!defined('ABSPATH')) {
 /**
  * Construye el mismo payload histórico de prompts fuera del Job_Runner.
  */
+require_once __DIR__ . '/class-responsible-group.php';
+
 final class IDG_Workflow_Prompt_Data {
     public static function prepare(array $workflow, string $article, string $phase = 'generic'): array {
         // P2 se resuelve una sola vez contra el workflow completo antes de reducirlo
@@ -61,6 +63,7 @@ final class IDG_Workflow_Prompt_Data {
             'primary_lens' => (string) ($workflow['primary_lens'] ?? ''),
             'secondary_lenses' => (array) ($workflow['secondary_lenses'] ?? []),
             'responsible_official_url' => (string) ($workflow['responsible_official_url'] ?? ''),
+            ...(isset($workflow['radar_responsibility_group']) ? ['radar_responsibility_group'=>$workflow['radar_responsibility_group']] : []),
             'keyword' => $workflow['keyword'] ?? '',
             'entity' => $workflow['entity'] ?? '',
             'piece_type' => $workflow['piece_type'] ?? '',

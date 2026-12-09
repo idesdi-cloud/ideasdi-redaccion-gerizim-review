@@ -3,6 +3,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+require_once __DIR__ . '/class-responsible-group.php';
+
 final class IDG_Final_Guard {
     public static function validate_before_draft(string $content, string $html, array $sections, array $workflow): array {
         $errors = [];
@@ -106,6 +108,10 @@ final class IDG_Final_Guard {
             $errors[] = 'La capa técnica alteró la prosa visible después de Revisión SEO. No se permite crear párrafos o cierres durante el postprocesamiento.';
         }
 
+        $shared = array_key_exists('radar_responsibility_group',$workflow);
+        if ($shared && (!IDG_Responsible_Group::from_workflow($workflow) || $official === '' || self::is_ideasdi_url($official))) {
+            $errors[] = 'La responsabilidad compartida perdió su selección editorial verificada.';
+        }
         if ($official !== '' && !self::is_ideasdi_url($official)) {
             if (!self::html_has_url($html, $official)) {
                 $errors[] = 'Falta el enlace externo obligatorio hacia la URL del responsable.';
@@ -117,10 +123,13 @@ final class IDG_Final_Guard {
                 if ($keyword !== '' && self::same_plain($anchor, $keyword)) {
                     $errors[] = 'El enlace externo no puede usar la keyword principal como anchor.';
                 }
-                if ($entity !== '' && $anchor !== '' && self::looks_like_entity_name($anchor) && !self::external_entity_context_ok($official, $anchor, $entity)) {
+                if ($shared && !IDG_Responsible_Group::anchor_allowed($workflow,$anchor)) {
+                    $errors[] = 'El enlace externo debe identificar únicamente al integrante autorizado de la colaboración.';
+                }
+                if (!$shared && $entity !== '' && $anchor !== '' && self::looks_like_entity_name($anchor) && !self::external_entity_context_ok($official, $anchor, $entity)) {
                     $errors[] = 'El enlace externo parece apuntar a una entidad distinta del responsable configurado.';
                 }
-                if ($entity !== '' && $anchor !== '' && (self::same_plain($anchor, $entity) || self::entity_near_match($anchor, $entity)) && !self::source_matches_entity($official, $entity) && !self::source_matches_entity($official, $anchor) && !self::external_entity_context_ok($official, $anchor, $entity)) {
+                if (!$shared && $entity !== '' && $anchor !== '' && (self::same_plain($anchor, $entity) || self::entity_near_match($anchor, $entity)) && !self::source_matches_entity($official, $entity) && !self::source_matches_entity($official, $anchor) && !self::external_entity_context_ok($official, $anchor, $entity)) {
                     $errors[] = 'El anchor del enlace externo usa el responsable configurado, pero la URL no parece corresponder a esa entidad.';
                 }
             }

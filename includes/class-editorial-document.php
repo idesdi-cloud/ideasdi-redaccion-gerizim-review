@@ -6,6 +6,8 @@ if (!defined('ABSPATH')) { exit; }
  * Las cadenas legacy son proyecciones: este objeto no crea tablas ni migra
  * silenciosamente expedientes históricos.
  */
+require_once __DIR__ . '/class-responsible-group.php';
+
 final class IDG_Editorial_Document {
     public const SCHEMA_VERSION = 1;
 
@@ -270,7 +272,7 @@ final class IDG_Editorial_Document {
     private static function seo_sections(string $raw): array { $s = ['article' => '', 'meta_description' => '', 'seo_report' => '', 'social_copy' => '', 'reel_package' => '', 'feedback_notes' => '']; $map = ['ART[ÍI]CULO FINAL' => 'article', 'T[ÍI]TULO SEO' => 'title', 'META DESCRIPTION' => 'meta_description', 'INFORME SEO INTERNO' => 'seo_report', 'COPY PARA REDES' => 'social_copy', 'PAQUETE REEL' => 'reel_package', 'RETROALIMENTACI[ÓO]N GERIZIM' => 'feedback_notes']; $matches=[]; foreach ($map as $p=>$k) if (preg_match('/^\s*(?:#{1,6}\s*)?(?:\*\*)?\s*'.$p.'\s*(?:\*\*)?\s*:?\s*$/imu',$raw,$m,PREG_OFFSET_CAPTURE)) $matches[]=['key'=>$k,'start'=>$m[0][1],'body'=>$m[0][1]+strlen($m[0][0])]; usort($matches, fn($a,$b)=>$a['start']<=>$b['start']); if ($matches && $matches[0]['start'] > 0 && $matches[0]['key'] !== 'article') $s['article'] = trim(substr($raw, 0, $matches[0]['start'])); foreach($matches as $i=>$m) $s[$m['key']]=trim(substr($raw,$m['body'],($matches[$i+1]['start']??strlen($raw))-$m['body'])); return $s; }
     /** Finds one deterministic, contextual prose span; never manufactures prose or uses the box. */
     private static function contextual_anchor(array $document, array $workflow, array $need): ?array {
-        $tokens = $need['internal'] ? self::internal_anchor_tokens($workflow, (string) $need['url']) : self::words((string) ($workflow['entity'] ?? ''));
+        $tokens = $need['internal'] ? self::internal_anchor_tokens($workflow, (string) $need['url']) : self::words(IDG_Responsible_Group::link_entity($workflow));
         if (!$tokens) return null;
         $keyword = self::plain((string) ($workflow['keyword'] ?? ''));
         $matches = [];
@@ -280,6 +282,7 @@ final class IDG_Editorial_Document {
             if (self::links($text)) continue;
             foreach (self::phrases($text, $tokens, !empty($need['internal'])) as $phrase) {
                 if ($keyword !== '' && self::plain($phrase) === $keyword) continue;
+                if (!$need['internal'] && !IDG_Responsible_Group::anchor_allowed($workflow,$phrase)) continue;
                 $matches[] = [$index, $phrase];
             }
         }

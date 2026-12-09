@@ -3,6 +3,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+require_once __DIR__ . '/class-responsible-group.php';
+
 final class IDG_Post_Creator {
     public static function create_pending_post(array $workflow): array {
         if (self::public_article_source($workflow) === '') {
@@ -1908,7 +1910,9 @@ final class IDG_Post_Creator {
 
         // RC1.5.0: esta capa ya no redacta párrafos de rescate. Solo puede
         // convertir en enlace una expresión que ya exista en el artículo.
-        $entity = trim((string) ($workflow['entity'] ?? ''));
+        $shared = array_key_exists('radar_responsibility_group',$workflow);
+        if ($shared && !IDG_Responsible_Group::from_workflow($workflow)) return $html;
+        $entity = trim(IDG_Responsible_Group::link_entity($workflow));
         $anchor_label = self::external_anchor_label($workflow, $url);
         $entity_matches_source = $entity !== '' && self::source_matches_entity($url, $entity);
         $candidates = self::entity_anchor_variants($entity_matches_source ? $entity : $anchor_label);
@@ -1922,6 +1926,7 @@ final class IDG_Post_Creator {
             $candidates = array_merge(['página oficial del evento', 'web oficial del evento'], $candidates);
         }
         foreach (array_values(array_unique(array_filter(array_map('trim', $candidates)))) as $candidate) {
+            if ($shared && !IDG_Responsible_Group::anchor_allowed($workflow,$candidate)) continue;
             if (self::same_plain($candidate, (string) ($workflow['keyword'] ?? ''))) {
                 continue;
             }
@@ -1934,7 +1939,8 @@ final class IDG_Post_Creator {
     }
 
     private static function external_anchor_label(array $workflow, string $url): string {
-        $entity = trim(wp_strip_all_tags((string) ($workflow['entity'] ?? '')));
+        $entity = trim(wp_strip_all_tags(IDG_Responsible_Group::link_entity($workflow)));
+        if (array_key_exists('radar_responsibility_group',$workflow)) return $entity;
         $host = mb_strtolower((string) wp_parse_url($url, PHP_URL_HOST));
         $path = mb_strtolower((string) wp_parse_url($url, PHP_URL_PATH));
         if (str_contains($host . $path, 'porsche') && str_contains($host . $path, 'mold')) {

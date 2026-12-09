@@ -3,6 +3,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+require_once __DIR__ . '/class-responsible-group.php';
+
 final class IDG_Prompt_Library {
     private static function responsible_url(array $data): string {
         $canonical = is_array($data['canonical_context'] ?? null) ? $data['canonical_context'] : [];
@@ -209,6 +211,7 @@ PROMPT;
         $semantic_context = (string) ($data['semantic_library_context'] ?? '');
         $source_url = (string) ($data['source_information_url'] ?? '');
         $official_source = self::responsible_url($data);
+        $link_entity = IDG_Responsible_Group::link_entity($data);
         $source_url_status = (string) ($data['source_url_status'] ?? '');
         $source_text = trim((string) ($data['source_url_text'] ?? ''));
         $manual_present = (string) ($data['manual_material_present'] ?? 'no');
@@ -241,6 +244,7 @@ Guía disciplinar abierta:
 Hecho base: {$brief_fact}
 URL documental / fuente complementaria: {$source_url}
 URL responsable para enlace externo: {$official_source}
+Entidad específica autorizada para ese enlace (las demás conservan su autoría): {$link_entity}
 Lectura directa de URL: {$source_url_status}
 Material de apoyo aportado por editor: {$manual_present}
 
@@ -699,6 +703,7 @@ PROMPT;
         $category_display = $editorial_context === 'event_calendar' ? 'No aplica' : (string) $category_name;
         $tag_names = isset($data['tag_names']) ? implode(', ', (array) $data['tag_names']) : '';
         $official_source = self::responsible_url($data);
+        $link_entity = IDG_Responsible_Group::link_entity($data);
         $source_information_url = $data['source_information_url'] ?? '';
         $internal_links = self::format_internal_links($data);
         $editor_notes = $data['editor_notes'] ?? '';
@@ -751,6 +756,7 @@ PLAN EDITORIAL APLICADO DESPUÉS DE INVESTIGAR
 
 Etiquetas WordPress: {$tag_names}
 URL Diseñador / estudio / marca responsable para enlace externo: {$official_source}
+Entidad específica autorizada para ese enlace (no enlazar a los demás participantes): {$link_entity}
 URL documental / fuente complementaria: {$source_information_url}
 Enlaces internos disponibles:
 {$internal_links}

@@ -3,6 +3,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+require_once __DIR__ . '/class-responsible-group.php';
+
 final class IDG_Radar_Importer {
     public static function validate_json_string(string $json): array {
         $json = trim(wp_check_invalid_utf8($json));
@@ -104,6 +106,19 @@ final class IDG_Radar_Importer {
         }
 
         $data = $current_workflow;
+        if (array_key_exists('responsabilidad_compartida', $brief)) {
+            $group = IDG_Responsible_Group::from_brief($brief);
+            if (!$group || (string) ($current_workflow['workflow_origin'] ?? '') === 'recurring_update'
+                || (string) ($current_workflow['recurring_target_post_type'] ?? '') === 'evento')
+                return self::error('La responsabilidad compartida no es compatible con este flujo.', 'responsibility_group_invalid');
+            if (isset($current_workflow['radar_responsibility_group']) && $current_workflow['radar_responsibility_group'] !== $group)
+                return self::error('La selección de responsable compartido entra en conflicto con la identidad existente.', 'responsibility_group_conflict');
+            $data['radar_responsibility_group'] = $group;
+        } elseif ($same_radar_identity && isset($current_workflow['radar_responsibility_group'])) {
+            return self::error('No se puede reemplazar una responsabilidad compartida por un JSON escalar.', 'responsibility_group_downgrade');
+        } else {
+            unset($data['radar_responsibility_group']);
+        }
         $data['keyword'] = self::clean_text((string) ($brief['keyword_principal'] ?? ''));
         $data['entity'] = self::clean_text((string) ($brief['responsable'] ?? ''));
         $has_responsible_url = array_key_exists('responsable_url', $brief);
@@ -258,6 +273,7 @@ final class IDG_Radar_Importer {
         if (!empty($brief['etiquetas_wp']) && is_array($brief['etiquetas_wp']) && trim((string) ($brief['tag_principal'] ?? '')) === '') {
             $errors[] = 'Falta brief.tag_principal cuando existen etiquetas_wp.';
         }
+        if (array_key_exists('responsabilidad_compartida',$brief) && !IDG_Responsible_Group::from_brief($brief)) $errors[] = 'Contrato de responsabilidad compartida inválido.';
         if (!empty($errors)) {
             return self::error(implode(' ', $errors));
         }

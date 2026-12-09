@@ -1,0 +1,33 @@
+name: BRIEF02 Gerizim isolated review
+on:
+  push:
+    branches: ['work/radar-brief02-20261208']
+permissions:
+  contents: read
+jobs:
+  handoff:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact baseline and scope
+        run: |
+          set -euo pipefail
+          BASE=738a4add8c80ce4ac565d684f6e047aecef45eb2
+          test "$(git merge-base HEAD "$BASE")" = "$BASE"
+          git diff --check "$BASE" HEAD
+          git diff --name-only "$BASE" HEAD
+      - name: PHP syntax and shared handoff
+        run: |
+          set -euo pipefail
+          php -v
+          for f in $(git diff --name-only 738a4add8c80ce4ac565d684f6e047aecef45eb2 HEAD | grep '\.php$'); do php -l "$f"; done
+          php tests/brief02-responsible-group.php
+      - name: Protected editorial regression comparison
+        run: |
+          set -euo pipefail
+          # Do not alter historical release manifests during MODIFY.
+          php tests/rc1792-brief260-seo-links.php
+          php tests/rc170-canonical-external-guard.php
