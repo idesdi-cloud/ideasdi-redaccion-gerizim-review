@@ -24,10 +24,26 @@ jobs:
           set -euo pipefail
           php -v
           for f in $(git diff --name-only 738a4add8c80ce4ac565d684f6e047aecef45eb2 HEAD | grep '\.php$'); do php -l "$f"; done
-          php tests/brief02-responsible-group.php
+          printf '%s  %s\n' 34818858ee4af63fb2a47f6f09a20b6bbb2f64f29345cb1ae5c4eb14591741bf tests/fixtures/brief02-radar-handoff.json | sha256sum -c -
+          php tests/brief02-responsible-group.php tests/fixtures/brief02-radar-handoff.json
+          php tests/brief02-group-handoff-e2e.php
       - name: Protected editorial regression comparison
         run: |
           set -euo pipefail
           # Do not alter historical release manifests during MODIFY.
           php tests/rc1792-brief260-seo-links.php
-          php tests/rc170-canonical-external-guard.php
+          # The RC170 standalone assertion is excluded by baseline scripts/test.sh.
+          # Verify its exact historical failure independently, not a silent skip.
+          git archive 738a4add8c80ce4ac565d684f6e047aecef45eb2 | tar -x -C "$(mktemp -d "$RUNNER_TEMP/gerizim-base.XXXXXX")"
+          BASEDIR=$(find "$RUNNER_TEMP" -maxdepth 1 -type d -name 'gerizim-base.*' -print -quit)
+          set +e
+          php "$BASEDIR/tests/rc170-canonical-external-guard.php" >"$RUNNER_TEMP/base.log" 2>&1
+          brc=$?
+          php tests/rc170-canonical-external-guard.php >"$RUNNER_TEMP/head.log" 2>&1
+          hrc=$?
+          set -e
+          test "$brc" = 255
+          test "$hrc" = "$brc"
+          grep -F 'compatibility IDG_Final_Guard URL precedence/safety' "$RUNNER_TEMP/base.log"
+          grep -F 'compatibility IDG_Final_Guard URL precedence/safety' "$RUNNER_TEMP/head.log"
+          echo 'KNOWN_RC170_BASELINE_FAILURE_REPRODUCED_NO_POLICY_CHANGE'

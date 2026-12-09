@@ -1,0 +1,71 @@
+{
+  "sistema": "radar-editorial-ideasdi",
+  "destino": "gerizim-wp",
+  "version_exportacion": "1.1",
+  "fecha_exportacion": "2026-12-08T00:00:00Z",
+  "brief": {
+    "id": 99999,
+    "estado": "Listo para Gerizim",
+    "tipo_pieza": "Actualidad",
+    "clasificacion_editorial": "",
+    "categoria_wp": "Moda",
+    "keyword_principal": "Atlas Motor x Meridian Bags",
+    "etiquetas_wp": [],
+    "tag_principal": "",
+    "tags_secundarios": [],
+    "responsable": "Atlas Motor y Meridian Bags",
+    "responsable_url": "https://meridian.example.org/about",
+    "fuente_oficial": "https://atlas.example.org/news/collection",
+    "hallazgo_id": 88888,
+    "responsabilidad_compartida": {
+      "version": "radar-gerizim-responsibles/1",
+      "responsables": [
+        {
+          "nombre": "Atlas Motor",
+          "roles": [
+            "collaborator"
+          ],
+          "url_oficial": null,
+          "estado_url": "pendiente"
+        },
+        {
+          "nombre": "Meridian Bags",
+          "roles": [
+            "collaborator"
+          ],
+          "url_oficial": "https://meridian.example.org/about",
+          "estado_url": "documentada"
+        }
+      ],
+      "enlace_editorial": {
+        "nombre": "Meridian Bags",
+        "url": "https://meridian.example.org/about"
+      }
+    }
+  },
+  "contenido_editorial": {
+    "hecho_base": "Colección de bolsos con materiales y superficies documentados.",
+    "angulo_editorial": "Analizar el diseño de los bolsos y la relación entre sus materiales, el uso y las superficies.",
+    "notas_editoriales_internas": ""
+  },
+  "hallazgo": {
+    "id": 88888,
+    "titulo_detectado": "Atlas Motor x Meridian Bags",
+    "url_hallazgo": "https://atlas.example.org/news/collection",
+    "fuente_nombre": "Atlas Motor y Meridian Bags",
+    "categoria_sugerida": "Moda",
+    "prioridad_sugerida": "",
+    "estado_editorial": "Brief creado",
+    "fecha_detectada": "",
+    "fecha_publicada": "",
+    "notas": ""
+  },
+  "restricciones_editoriales": [
+    "No usar tono comercial.",
+    "No escribir como nota de prensa.",
+    "No inventar cifras, fechas o características.",
+    "No recomendar compra.",
+    "No usar la keyword como ancla de enlace.",
+    "Si falta información, marcar como pendiente editorial."
+  ]
+}

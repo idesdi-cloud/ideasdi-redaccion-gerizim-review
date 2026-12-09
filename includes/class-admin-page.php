@@ -1744,6 +1744,19 @@ final class IDG_Workflow_Admin_Controller {
                     <p>
                         <label for="official_source">URL Diseñador / estudio / marca responsable</label>
                         <input type="url" id="official_source" name="official_source" value="<?php echo esc_attr((string) ($workflow['official_source'] ?? '')); ?>" class="large-text" placeholder="https://..."<?php echo self::disabled_attr($identity_locked); ?>>
+                        <?php if (isset($workflow['radar_responsibility_group'])):
+                            $group = IDG_Responsible_Group::from_workflow($workflow);
+                            if (!$group): ?>
+                                <p class="description">Responsabilidad compartida pendiente de conciliación. No se autoriza un enlace nuevo.</p>
+                            <?php else: ?>
+                                <p class="description">Enlace editorial autorizado: <?php echo esc_html($group['enlace_editorial']['nombre']); ?>. Las demás URLs son referencias individuales, no destinos SEO adicionales.</p>
+                                <ul>
+                                <?php foreach ($group['responsables'] as $member): ?>
+                                    <li><?php echo esc_html($member['nombre'] . ' — ' . ($member['url_oficial'] ?? 'URL pendiente')); ?></li>
+                                <?php endforeach; ?>
+                                </ul>
+                            <?php endif;
+                        endif; ?>
                         <span class="description idg-field-help">URL utilizada para el enlace externo del responsable.</span>
                     </p>
 
